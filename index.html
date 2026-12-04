@@ -1,155 +1,599 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.10.3/jquery-ui.js"></script>
-    <script type='text/javascript' src='jquery.rwdImageMaps.js'></script>
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.10.3/themes/smoothness/jquery-ui.css">
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>Carl Dog | Catch Carl</title>
-    <link rel="apple-touch-icon-precomposed" sizes="57x57" href="/favicons/apple-touch-icon-57x57.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="/favicons/apple-touch-icon-114x114.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="/favicons/apple-touch-icon-72x72.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="/favicons/apple-touch-icon-144x144.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="60x60" href="/favicons/apple-touch-icon-60x60.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="120x120" href="/favicons/apple-touch-icon-120x120.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="76x76" href="/favicons/apple-touch-icon-76x76.png" />
-    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="/favicons/apple-touch-icon-152x152.png" />
-    <link rel="icon" type="image/png" href="/favicons/favicon-196x196.png" sizes="196x196" />
-    <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/png" href="/favicons/favicon-32x32.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="/favicons/favicon-16x16.png" sizes="16x16" />
-    <link rel="icon" type="image/png" href="/favicons/favicon-128.png" sizes="128x128" />
-    <meta name="application-name" content="&nbsp;"/>
-    <meta name="msapplication-TileColor" content="#FFFFFF" />
-    <meta name="msapplication-TileImage" content="/favicons/mstile-144x144.png" />
-    <meta name="msapplication-square70x70logo" content="/favicons/mstile-70x70.png" />
-    <meta name="msapplication-square150x150logo" content="/favicons/mstile-150x150.png" />
-    <meta name="msapplication-wide310x150logo" content="/favicons/mstile-310x150.png" />
-    <meta name="msapplication-square310x310logo" content="/favicons/mstile-310x310.png" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Carl Dog | Catch Carl</title>
 
-    <style media="screen" type="text/css">
-      body {
-        background-color:#000;
-        margin: 0;
+  <link rel="apple-touch-icon-precomposed" sizes="57x57" href="/favicons/apple-touch-icon-57x57.png" />
+  <link rel="apple-touch-icon-precomposed" sizes="114x114" href="/favicons/apple-touch-icon-114x114.png" />
+  <link rel="apple-touch-icon-precomposed" sizes="144x144" href="/favicons/apple-touch-icon-144x144.png" />
+  <link rel="icon" type="image/png" href="/favicons/favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="/favicons/favicon-16x16.png" sizes="16x16" />
+  <meta name="theme-color" content="#efe9db" />
+
+  <style>
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: #efe9db; overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none; user-select: none;
+      touch-action: none;
+    }
+    #game { width: 100vw; height: 100vh; }
+    canvas { display: block; }
+
+    /* Photo-reel credits layer, rendered as DOM so photos never shrink to thumbnails */
+    #reel {
+      position: fixed; inset: 0; z-index: 50;
+      background: #efe9db;
+      display: none;
+      flex-direction: column; align-items: center; justify-content: center;
+      font-family: Georgia, 'Times New Roman', serif; color: #2b2620;
+      text-align: center; padding: 24px 16px; box-sizing: border-box;
+    }
+    #reel.on { display: flex; }
+    #reel .frame {
+      max-width: min(86vw, 620px);
+      max-height: 62vh;
+      border: 10px solid #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+      object-fit: contain; background: #fff;
+      transform: rotate(-1.2deg);
+      transition: opacity 1.1s ease;
+    }
+    #reel .cap {
+      margin-top: 22px; font-size: 20px; font-style: italic; color: #6a6253;
+      min-height: 26px; transition: opacity 0.6s ease;
+    }
+    #reel .closing {
+      max-width: 540px; line-height: 1.7; font-size: 20px; color: #2b2620;
+    }
+    #reel .closing h1 { font-size: 46px; margin: 0 0 6px; letter-spacing: 2px; }
+    #reel .closing .date { font-size: 22px; color: #9a5a3c; margin: 14px 0 26px; font-style: italic; }
+    #reel .btn {
+      display: inline-block; margin: 8px; padding: 12px 22px;
+      border: 2px solid #c6bca6; border-radius: 24px;
+      font-size: 18px; color: #2b2620; text-decoration: none; cursor: pointer;
+      background: #fbf8f1; transition: all 0.2s ease;
+    }
+    #reel .btn:hover { border-color: #9a5a3c; color: #9a5a3c; }
+    #sound-note {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      z-index: 60; font-family: Georgia, serif; font-size: 13px; color: #8a8270;
+      opacity: 0; transition: opacity 0.6s;
+    }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- DOM photo-reel for the ending -->
+  <div id="reel">
+    <img class="frame" id="reel-img" alt="Carl" />
+    <div class="cap" id="reel-cap"></div>
+  </div>
+
+  <script src="phaser.min.js"></script>
+  <script>
+  /*
+    CARL  —  a little memorial, in Phaser.
+
+    Carl was a rescue, bought half off in a parking lot. He ate pizza out of
+    people's hands, and he barked at and chased cars. One night he ended up on
+    the roof of the rugby house. Carl's Day is January 18.
+
+    Everything here is built from Carl's own world: Darin's 2013 watercolor
+    painting (the begging Carl, the flaming cars, the screaming tennis ball, the
+    brick, the arrows), his four ink drawings of Carl, the photo of Carl's real
+    room, Carl's life in photographs, and the room's object sounds. The music is
+    "Besides The Motion" by leberch (Pixabay, royalty-free).
+
+    A note on the sounds: the .wav files were recorded over the OBJECTS in the
+    room photo, not Carl's voice. They're used here as texture.
+  */
+
+  // Design size follows the viewport's aspect ratio so Scale.FIT fills the
+  // screen on both landscape desktop and portrait phones (scenes position
+  // everything with fractional coordinates, so they adapt to either shape).
+  const VIEW_W = window.innerWidth || 1280;
+  const VIEW_H = window.innerHeight || 720;
+  const ASPECT = VIEW_W / VIEW_H;
+  let DESIGN_WIDTH, DESIGN_HEIGHT;
+  if (ASPECT >= 1) {              // landscape
+    DESIGN_HEIGHT = 820;
+    DESIGN_WIDTH = Math.round(DESIGN_HEIGHT * Math.min(ASPECT, 2.1));
+  } else {                        // portrait
+    DESIGN_WIDTH = 760;
+    DESIGN_HEIGHT = Math.round(DESIGN_WIDTH / Math.max(ASPECT, 0.46));
+  }
+  const PAPER = '#efe9db';
+  const INK = '#2b2620';
+  const INK_HEX = 0x2b2620;
+  const RUST = '#9a5a3c';
+
+  // optional ?scene=Name to jump straight to a scene while testing
+  const startScene = new URLSearchParams(location.search).get('scene');
+
+  // crisp text: render the text texture at the real device pixel ratio
+  const TEXT_RES = Math.max(2, Math.min(4, Math.ceil((window.devicePixelRatio || 1) *
+    (window.innerWidth / DESIGN_WIDTH))));
+
+  // ---- shared helpers -------------------------------------------------
+  function serifText(scene, x, y, message, options) {
+    options = options || {};
+    return scene.add.text(x, y, message, {
+      fontFamily: 'Georgia, "Times New Roman", serif',
+      fontSize: (options.size || 30) + 'px',
+      color: options.color || INK,
+      align: options.align || 'center',
+      fontStyle: options.italic ? 'italic' : 'normal',
+      resolution: TEXT_RES,
+      wordWrap: { width: options.wrap || DESIGN_WIDTH - 180 },
+    }).setOrigin(options.originX === undefined ? 0.5 : options.originX,
+                 options.originY === undefined ? 0.5 : options.originY)
+      .setDepth(options.depth || 500);
+  }
+
+  // type a caption onto the paper
+  function typeCaption(scene, message, options) {
+    options = options || {};
+    const label = serifText(scene, DESIGN_WIDTH / 2, options.y || DESIGN_HEIGHT - 70, '', {
+      size: options.size || 30, color: options.color || INK, italic: true,
+      wrap: DESIGN_WIDTH - 200, depth: 600,
+    });
+    let shown = 0;
+    const speed = options.speed || 38;
+    const timer = scene.time.addEvent({
+      delay: speed, loop: true, callback: () => {
+        shown++; label.setText(message.slice(0, shown));
+        if (shown >= message.length) timer.remove();
+      },
+    });
+    return label;
+  }
+
+  function pulsePrompt(scene, message, y) {
+    const prompt = serifText(scene, DESIGN_WIDTH / 2, y || DESIGN_HEIGHT - 42, message, {
+      size: 20, color: '#8a8270', depth: 650,
+    }).setAlpha(0);
+    scene.tweens.add({ targets: prompt, alpha: 0.9, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    return prompt;
+  }
+
+  function skipButton(scene, nextScene) {
+    const button = serifText(scene, DESIGN_WIDTH - 18, 16, 'skip ›', {
+      size: 16, color: '#b2a88f', originX: 1, originY: 0, depth: 990,
+    }).setInteractive({ useHandCursor: true });
+    button.on('pointerover', () => button.setColor(RUST));
+    button.on('pointerout', () => button.setColor('#b2a88f'));
+    button.on('pointerdown', () => fadeTo(scene, nextScene));
+    return button;
+  }
+
+  // Guided-tour page turn: auto-advances after `hold` ms, and a gentle
+  // "continue" lets the viewer move sooner. One advance only.
+  function autoAdvance(scene, nextScene, hold) {
+    let moved = false;
+    const go = () => { if (moved) return; moved = true; fadeTo(scene, nextScene, 1100); };
+    const timer = scene.time.delayedCall(hold || 5600, go);
+    const hint = serifText(scene, DESIGN_WIDTH - 20, DESIGN_HEIGHT - 16, 'continue ›', {
+      size: 16, color: '#b2a88f', originX: 1, originY: 1, depth: 990,
+    }).setAlpha(0).setInteractive({ useHandCursor: true });
+    scene.tweens.add({ targets: hint, alpha: 0.75, duration: 1200, delay: 1400 });
+    hint.on('pointerover', () => hint.setColor(RUST));
+    hint.on('pointerout', () => hint.setColor('#b2a88f'));
+    hint.on('pointerdown', () => { timer.remove(); go(); });
+    // tapping anywhere also continues
+    scene.input.once('pointerdown', () => { timer.remove(); go(); });
+  }
+
+  function fadeTo(scene, nextScene, duration) {
+    scene.cameras.main.fadeOut(duration || 900, 239, 233, 219);
+    scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(nextScene));
+  }
+
+  function safePlay(scene, key, volume) {
+    try { scene.sound.play(key, { volume: volume === undefined ? 0.5 : volume }); } catch (err) {}
+  }
+
+  // the warm paper ground, with a faint deckle edge
+  function paperGround(scene) {
+    scene.cameras.main.setBackgroundColor(PAPER);
+    const edge = scene.add.graphics().setDepth(1);
+    edge.lineStyle(3, 0xd8cfba, 0.8);
+    edge.strokeRect(26, 26, DESIGN_WIDTH - 52, DESIGN_HEIGHT - 52);
+  }
+
+  // Carl's four ink drawings cycling (the old hand-drawn animation)
+  function ensureCarlAnim(scene) {
+    if (!scene.anims.exists('carl-wiggle')) {
+      scene.anims.create({
+        key: 'carl-wiggle',
+        frames: scene.anims.generateFrameNumbers('carlink', { frames: [0, 3, 1, 3] }),
+        frameRate: 1.3, repeat: -1,
+      });
+    }
+  }
+
+  // ====================================================================
+  //  BOOT
+  // ====================================================================
+  class Boot extends Phaser.Scene {
+    constructor() { super('Boot'); }
+    preload() {
+      const bar = this.add.rectangle(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2, 2, 6, INK_HEX).setOrigin(0, 0.5);
+      serifText(this, DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2 - 40, 'finding Carl…', { size: 22, color: '#6a6253' });
+      this.load.on('progress', (value) => { bar.width = 2 + value * 360; bar.x = DESIGN_WIDTH / 2 - 180; });
+
+      // line drawings (4 poses)
+      this.load.spritesheet('carlink', 'assets/carl_sheet.png', { frameWidth: 700, frameHeight: 717 });
+      // painting sprites (Darin's watercolor)
+      this.load.image('p_carl', 'assets/paint/carl_beg.png');
+      this.load.image('p_ball', 'assets/paint/ball.png');
+      this.load.image('p_carFlame', 'assets/paint/car_flame.png');
+      this.load.image('p_arrow', 'assets/paint/arrow.png');
+      this.load.image('rugbyhouse', 'assets/paint/rugbyhouse.png');
+      this.load.image('p_brick', 'assets/paint/brick.jpg');
+      // the real room
+      this.load.image('room', 'assets/room.jpg');
+      // object sounds
+      ['brk2', 'chew', 'splash', 'cage', 'sniff', 'skit', 'crump', 'tear', 'squirt', 'cachang', 'cough', 'lighter']
+        .forEach((name) => this.load.audio(name, name + '.wav'));
+      // music
+      this.load.audio('theme', 'assets/music/carl_theme.mp3');
+    }
+    create() {
+      ensureCarlAnim(this);
+      this.scene.start(startScene || 'Title');
+    }
+  }
+
+  // ====================================================================
+  //  TITLE  — tap to begin (unlocks audio + starts music)
+  // ====================================================================
+  class Title extends Phaser.Scene {
+    constructor() { super('Title'); }
+    create() {
+      paperGround(this);
+      this.cameras.main.fadeIn(800, 239, 233, 219);
+
+      // painted Carl, begging, large and centered
+      const carl = this.add.image(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2 + 70, 'p_carl')
+        .setScale(0.0).setDepth(10);
+      carl.setScale(Math.min(430 / carl.height, 1));
+      carl.setScale(0);
+      this.tweens.add({ targets: carl, scale: Math.min(430 / 2493, 1), duration: 1000, ease: 'Back.out' });
+      this.tweens.add({ targets: carl, angle: -2, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+
+      const title = serifText(this, DESIGN_WIDTH / 2, 110, 'CARL', { size: 108, color: INK, depth: 20 }).setAlpha(0);
+      this.tweens.add({ targets: title, alpha: 1, duration: 1400, delay: 300 });
+
+      const sub = serifText(this, DESIGN_WIDTH / 2, 186, 'half off, in a parking lot', {
+        size: 26, color: RUST, italic: true, depth: 20,
+      }).setAlpha(0);
+      this.tweens.add({ targets: sub, alpha: 1, duration: 1400, delay: 1000 });
+
+      pulsePrompt(this, 'tap to begin', DESIGN_HEIGHT - 60);
+      this.cornerLink();
+
+      this.input.once('pointerdown', () => {
+        if (this.sound.locked) this.sound.unlock();
+        startMusic(this);
+        fadeTo(this, 'ParkingLot', 900);
+      });
+    }
+    cornerLink() {
+      const link = serifText(this, DESIGN_WIDTH - 18, DESIGN_HEIGHT - 16, 'his room  ·  credits', {
+        size: 16, color: '#b2a88f', originX: 1, originY: 1, depth: 990,
+      }).setInteractive({ useHandCursor: true });
+      link.on('pointerover', () => link.setColor(RUST));
+      link.on('pointerout', () => link.setColor('#b2a88f'));
+      link.on('pointerdown', (pointer, x, y, event) => {
+        if (event && event.stopPropagation) event.stopPropagation();
+        window.location.href = 'credits.html';
+      });
+    }
+  }
+
+  // shared background music across scenes
+  let themeSound = null;
+  function startMusic(scene) {
+    try {
+      if (!themeSound) {
+        themeSound = scene.sound.add('theme', { volume: 0.0, loop: true });
+        themeSound.play();
+        scene.tweens.add({ targets: themeSound, volume: 0.55, duration: 4000 });
       }
+    } catch (err) {}
+  }
 
-      .wrap {
-        position:relative;
-        width:100%;
-        overflow: hidden;
-      }
+  // ====================================================================
+  //  SCENE 1 — THE PARKING LOT (the rescue)
+  // ====================================================================
+  class ParkingLot extends Phaser.Scene {
+    constructor() { super('ParkingLot'); }
+    create() {
+      paperGround(this);
+      this.cameras.main.fadeIn(900, 239, 233, 219);
+      if (startScene) startMusic(this);
 
-      .thebutton {
-        position: absolute;
-          width: 210px;
-          height: 240px;
-                  border: 0px;
-            background-color: transparent;
-        background-image: url(untitled-2.gif);
-        -webkit-background-size: cover;
-        -moz-background-size: cover;
-        -o-background-size: cover;
-        background-size: cover;
-      z-index: 999;
-      margin: 0px 0 0 -50px;
-        left: 45%;
-        top: 43%;
-        -webkit-tap-highlight-color: transparent;
-        -webkit-touch-callout: none;
-        -webkit-user-select: none;
-        -khtml-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        user-select: none;
-      }
+      typeCaption(this, 'You found him in a parking lot.', { y: 90, size: 32, speed: 46 });
 
-      .img-responsive {
-        max-height: 100vh;
-        max-width: 100%;
-      }
-    </style>
+      // a hand-lettered "½ OFF" tag
+      const tag = this.add.container(DESIGN_WIDTH / 2 + 150, 300).setAlpha(0).setDepth(20);
+      const tagCard = this.add.graphics();
+      tagCard.fillStyle(0xf7cf4e, 1); tagCard.lineStyle(4, INK_HEX, 1);
+      tagCard.beginPath();
+      tagCard.moveTo(-10, -34); tagCard.lineTo(70, -26); tagCard.lineTo(80, 30); tagCard.lineTo(0, 40); tagCard.closePath();
+      tagCard.fillPath(); tagCard.strokePath();
+      tagCard.fillStyle(INK_HEX, 1); tagCard.fillCircle(-4, -26, 4);
+      const tagText = serifText(this, 36, 4, '½\nOFF', { size: 22, color: INK }).setOrigin(0.5);
+      tag.add([tagCard, tagText]);
+      this.tweens.add({ targets: tag, alpha: 1, duration: 1000, delay: 1400 });
+      this.tweens.add({ targets: tag, angle: 5, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
-    <script type='text/javascript'>
-
-      var width = $(window).width() - 100;
-      var height = $(window).height() - 100;
-
-      function run() {
-          var top = Math.random() * height ;
-          var left = Math.random() * width ;
-          $('#theRunAwayButton').css('top', top + 'px').css('left', left + 'px');
-      }
-
-      $(document).ready(function() {
-          $('#theRunAwayButton').mouseover(run);
-          $('#theRunAwayButton').mousemove(run);
-          $('#theRunAwayButton').tap(run);
+      // painted Carl appears small and far, then trots closer on his own
+      const carl = this.add.image(DESIGN_WIDTH / 2, DESIGN_HEIGHT * 0.70, 'p_carl')
+        .setScale(0).setDepth(15);
+      const smallScale = 230 / 2493;
+      this.tweens.add({ targets: carl, scale: smallScale, duration: 1200, delay: 700, ease: 'Back.out' });
+      this.tweens.add({ targets: carl, angle: -3, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      // he decides you're his: comes closer, the tag falls away
+      this.time.delayedCall(3200, () => {
+        safePlay(this, 'cage', 0.35); // the crate — home
+        this.tweens.add({ targets: carl, scale: smallScale * 1.8, y: DESIGN_HEIGHT * 0.60, duration: 1400, ease: 'Sine.inOut' });
+        this.tweens.add({ targets: tag, alpha: 0, scale: 0.6, duration: 900 });
       });
 
+      autoAdvance(this, 'Room', 6400);
+    }
+  }
 
-      function playSound(soundobj) {
-          var thissound=document.getElementById(soundobj);
-          thissound.play();
+  // ====================================================================
+  //  SCENE 2 — THE ROOM (pizza out of your hand)
+  // ====================================================================
+  class Room extends Phaser.Scene {
+    constructor() { super('Room'); }
+    create() {
+      this.cameras.main.fadeIn(1000, 239, 233, 219);
+      // the real room, warm
+      const background = this.add.image(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2, 'room');
+      const cover = Math.max(DESIGN_WIDTH / background.width, DESIGN_HEIGHT / background.height);
+      background.setScale(cover).setAlpha(0);
+      this.tweens.add({ targets: background, alpha: 1, duration: 1600 });
+      // a paper wash so the caption reads
+      this.add.rectangle(DESIGN_WIDTH / 2, DESIGN_HEIGHT - 60, DESIGN_WIDTH, 150, 0xefe9db, 0.55).setDepth(5);
+
+      typeCaption(this, 'This was his room. He ate pizza right out of your hand.', { y: DESIGN_HEIGHT - 54, size: 26, speed: 40 });
+
+      // painted Carl begging on the left, a hopeful little bob
+      const carl = this.add.image(DESIGN_WIDTH * 0.30, DESIGN_HEIGHT * 0.56, 'p_carl').setScale(0).setDepth(20);
+      const carlScale = 500 / 2493;
+      this.tweens.add({ targets: carl, scale: carlScale, duration: 1200, delay: 500, ease: 'Back.out' });
+      this.tweens.add({ targets: carl, angle: -3, duration: 850, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: carl, y: carl.y - 14, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: 1700 });
+      // a soft chew somewhere in there
+      this.time.delayedCall(3400, () => safePlay(this, 'chew', 0.45));
+
+      autoAdvance(this, 'Cars', 6800);
+    }
+  }
+
+  // ====================================================================
+  //  SCENE 3 — THE CARS (barking, chasing) — straight out of the painting
+  // ====================================================================
+  class Cars extends Phaser.Scene {
+    constructor() { super('Cars'); }
+    create() {
+      paperGround(this);
+      this.cameras.main.fadeIn(900, 239, 233, 219);
+
+      // the road: a grey band down the right, with the painting's green up-arrows marching
+      const road = this.add.graphics().setDepth(1);
+      road.fillStyle(0xcfc7b4, 1);
+      road.fillRect(DESIGN_WIDTH * 0.52, 0, DESIGN_WIDTH * 0.48, DESIGN_HEIGHT);
+      // brick strip along the bottom-left (where Carl runs)
+      const brick = this.add.tileSprite(DESIGN_WIDTH * 0.26, DESIGN_HEIGHT - 70, DESIGN_WIDTH * 0.52, 140, 'p_brick')
+        .setDepth(2);
+
+      typeCaption(this, 'He barked at cars. He chased them too.', { y: 80, size: 30, speed: 40 });
+
+      // marching arrows (painting sprite), spaced out
+      this.arrows = [];
+      for (let index = 0; index < 3; index++) {
+        const arrow = this.add.image(DESIGN_WIDTH * 0.585, -200 + index * 320, 'p_arrow').setScale(0.34).setDepth(3);
+        this.arrows.push(arrow);
       }
 
+      // Carl in his barking drawing, running at the road's edge
+      ensureCarlAnim(this);
+      const carl = this.add.sprite(DESIGN_WIDTH * 0.30, DESIGN_HEIGHT * 0.66, 'carlink', 2).setScale(0.52).setDepth(20);
+      carl.setOrigin(0.5, 0.8);
+      carl.setTint(INK_HEX);
+      this.tweens.add({ targets: carl, y: carl.y - 22, duration: 300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: carl, angle: -7, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.carl = carl;
 
-      $(document).ready(function(e) {
-        $('img[usemap]').rwdImageMaps();
+      this.cars = [];
+      // the painting's flaming car, in a few paint-box colors
+      this.carTints = [0xffffff, 0xbfe0c8, 0xe8c9f0, 0xcfe0ff, 0xf4e0b0];
+      this.spawnTimer = this.time.addEvent({ delay: 1700, loop: true, callback: () => this.spawnCar() });
+      this.spawnCar();
+
+      // he barks on his own, on a loose rhythm
+      this.barkTimer = this.time.addEvent({ delay: 1500, loop: true, callback: () => this.bark() });
+
+      this.doneTimer = this.time.delayedCall(11000, () => this.finish());
+      autoAdvance(this, 'Roof', 11500);
+    }
+    update(time, delta) {
+      // march the arrows downward
+      if (this.arrows) this.arrows.forEach((arrow) => {
+        arrow.y += delta * 0.06;
+        if (arrow.y > DESIGN_HEIGHT + 200) arrow.y = -200;
       });
-
-      $(function() {
-        $( "#dialog-message" ).dialog({
-        height: 600,
-          modal: false,
-          buttons: {
-            Ok: function() {
-              $( this ).dialog( "close" );
-            }
-          }
-        });
+    }
+    spawnCar() {
+      const laneX = Phaser.Math.Between(DESIGN_WIDTH * 0.62, DESIGN_WIDTH * 0.9);
+      const car = this.add.image(laneX, -220, 'p_carFlame').setDepth(10);
+      car.setScale(240 / car.height);
+      const tint = Phaser.Utils.Array.GetRandom(this.carTints);
+      if (tint !== 0xffffff) car.setTint(tint);
+      car.goingDown = Math.random() < 0.7;
+      if (!car.goingDown) { car.y = DESIGN_HEIGHT + 220; car.setAngle(180); }
+      this.cars.push(car);
+      const endY = car.goingDown ? DESIGN_HEIGHT + 220 : -220;
+      car.tween = this.tweens.add({
+        targets: car, y: endY, duration: 3000 + Math.random() * 1200, ease: 'Linear',
+        onComplete: () => { car.destroy(); this.cars = this.cars.filter((other) => other !== car); },
       });
-    </script>
-  </head>
+    }
+    bark() {
+      const carl = this.carl;
+      this.tweens.add({ targets: carl, scaleX: carl.scaleX * 1.08, duration: 90, yoyo: true });
+      this.tweens.add({ targets: carl, x: carl.x + 46, duration: 150, yoyo: true, ease: 'Quad.out' });
+      safePlay(this, 'brk2', 0.7);
+      const words = ['BARK', 'RRF', 'WOOF', 'ARF', 'HEY'];
+      const burst = serifText(this, carl.x + 110, carl.y - 130, Phaser.Utils.Array.GetRandom(words) + '!', {
+        size: 42, color: INK, depth: 500,
+      }).setAngle(Phaser.Math.Between(-12, 12));
+      this.tweens.add({ targets: burst, y: burst.y - 40, alpha: 0, scale: 1.4, duration: 700, onComplete: () => burst.destroy() });
+      // scare any car near the middle
+      this.cars.forEach((car) => {
+        if (Math.abs(car.y - DESIGN_HEIGHT / 2) < 240 && car.tween) {
+          const direction = car.goingDown ? 1 : -1;
+          car.tween.stop();
+          this.tweens.add({
+            targets: car, y: car.y + direction * DESIGN_HEIGHT, duration: 700, ease: 'Quad.in',
+            onComplete: () => { car.destroy(); this.cars = this.cars.filter((other) => other !== car); },
+          });
+        }
+      });
+    }
+    finish() {
+      if (this.spawnTimer) this.spawnTimer.remove();
+      if (this.barkTimer) this.barkTimer.remove();
+    }
+  }
 
-  <body>
-    <div class="wrap">
-      <h1 style="display: none;">Catch Carl</h1>
-      <button id="theRunAwayButton" class="thebutton"></button>
-      <img src="IMG_bg.jpg" class="img-responsive" style="object-fit: cover" width="2176" height="1632" usemap="#Map">
-      <map name="Map">
-        <area shape="circle" coords="611,1568,63" onmouseover="playSound('cg');"/>
-        <area shape="circle" coords="143,1557,143" onmouseover="playSound('lgt');"/>
-        <area shape="rect" coords="1678,0,1988,260" onmouseover="playSound('cw');"/>
-        <area shape="rect" coords="498,46,1308,588" onmouseover="playSound('cge');"/>
-        <area shape="rect" coords="1418,4,1616,110" onmouseover="playSound('spl');"/>
-        <area shape="rect" coords="1312,4,1420,136" onmouseover="playSound('chg');"/>
-        <area shape="rect" coords="-8,954,566,1408" onmouseover="playSound('brk');"/>
-        <area shape="circle" coords="924,980,96" onmouseover="playSound('sqt');"/>
-        <area shape="rect" coords="1800,794,2170,1620" onmouseover="playSound('cmp');"/>
-        <area shape="rect" coords="1116,998,1782,1626" onmouseover="playSound('tr');"/>
-        <area shape="rect" coords="1349,590,1610,990" onmouseover="playSound('snf');"/>
-        <area shape="rect" coords="1312,139,1673,435" onmouseover="playSound('skt');"/>
-        <area shape="rect" coords="1684,266,2173,644" onmouseover="playSound('skt');"/>
-      </map>
-      <audio id='cg' src='cough.wav'/>
-      <audio id='lgt' src='lighter.wav'/>
-      <audio id='cw' src='chew.wav'/>
-      <audio id='cge' src='cage.wav'/>
-      <audio id='spl' src='splash.wav'/>
-      <audio id='chg' src='cachang.wav'/>
-      <audio id='brk' src='brk2.wav'/>
-      <audio id='sqt' src='squirt.wav'/>
-      <audio id='cmp' src='crump.wav'/>
-      <audio id='tr' src='tear.wav'/>
-      <audio id='snf' src='sniff.wav'/>
-      <audio id='skt' src='skit.wav'/>
-    </div>
-    <div id="dialog-message" title="Catch Carl">
-      <p>This dog is named Carl.</p>
-      <p>Tap/Click Carl as he evades all attepts to catch him!</p>
-      <p>Turn speakers on to hear sounds.</p>
-    </div>
-  </body>
+  // ====================================================================
+  //  SCENE 4 — THE RUGBY ROOF
+  // ====================================================================
+  class Roof extends Phaser.Scene {
+    constructor() { super('Roof'); }
+    create() {
+      paperGround(this);
+      this.cameras.main.fadeIn(1000, 239, 233, 219);
+
+      // the rugby house — a hand-drawn ink sketch, warm-lit windows
+      const house = this.add.image(DESIGN_WIDTH * 0.5, DESIGN_HEIGHT + 20, 'rugbyhouse')
+        .setOrigin(0.5, 1).setDepth(2).setAlpha(0);
+      const houseScale = (DESIGN_HEIGHT * 0.78) / house.height;
+      house.setScale(houseScale);
+      this.tweens.add({ targets: house, alpha: 1, duration: 1400 });
+      // a gentle warm flicker over the whole house (party light)
+      const flicker = this.add.image(house.x, house.y, 'rugbyhouse')
+        .setOrigin(0.5, 1).setScale(houseScale).setDepth(3)
+        .setTint(0xffd36a).setBlendMode(Phaser.BlendModes.MULTIPLY).setAlpha(0);
+      this.tweens.add({ targets: flicker, alpha: 0.18, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+
+      typeCaption(this, 'One night he ended up on the roof of the rugby house.', { y: 70, size: 26, speed: 36 });
+
+      // sit Carl right on the roof ridge (about 42% down the house image)
+      const houseTopY = house.y - house.displayHeight;
+      const peakY = houseTopY + house.displayHeight * 0.42;
+      const carl = this.add.image(DESIGN_WIDTH * 0.495, peakY, 'carlink', 3).setScale(0).setTint(INK_HEX).setDepth(20);
+      this.tweens.add({ targets: carl, scale: 0.14, duration: 1100, delay: 1600, ease: 'Back.out' });
+      this.tweens.add({ targets: carl, y: carl.y - 6, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: 1600 });
+
+      autoAdvance(this, 'End', 7000);
+    }
+  }
+
+  // ====================================================================
+  //  END — hand off to the DOM photo reel
+  // ====================================================================
+  class End extends Phaser.Scene {
+    constructor() { super('End'); }
+    create() {
+      this.cameras.main.fadeIn(600, 239, 233, 219);
+      if (startScene) startMusic(this);
+      // hide the canvas, show the reel
+      this.time.delayedCall(200, () => runReel());
+    }
+  }
+
+  // ---- the photo reel (DOM) -------------------------------------------
+  const PHOTO_COUNT = 24;
+  function runReel() {
+    const reel = document.getElementById('reel');
+    const img = document.getElementById('reel-img');
+    const cap = document.getElementById('reel-cap');
+    document.getElementById('game').style.display = 'none';
+    reel.classList.add('on');
+
+    // captions: only Darin's own words; the rest of the photos speak for themselves.
+    const captions = [
+      'Half off, in a parking lot.',
+      '', '', '', '',
+      'He ate pizza out of people’s hands.',
+      '', '',
+      'He barked at cars. He chased them too.',
+      '', '', '', '', '', '', '',
+      '', '', '', '', '', '', '',
+    ];
+
+    let index = 0;
+    const perPhoto = 2600;
+
+    function show() {
+      if (index >= PHOTO_COUNT) { closing(); return; }
+      const number = String(index + 1).padStart(2, '0');
+      img.style.opacity = 0;
+      cap.style.opacity = 0;
+      setTimeout(() => {
+        img.src = 'assets/photos/c' + number + '.jpg';
+        img.style.transform = 'rotate(' + (index % 2 === 0 ? -1.2 : 1.2) + 'deg)';
+        cap.textContent = captions[index] || '';
+        img.style.opacity = 1;
+        cap.style.opacity = 1;
+      }, 500);
+      index++;
+      setTimeout(show, perPhoto);
+    }
+
+    function closing() {
+      reel.innerHTML =
+        '<div class="closing">' +
+        '<h1>Carl</h1>' +
+        '<div style="font-style:italic;color:#6a6253;">rescue · half off · a good dog</div>' +
+        '<div class="date">Carl’s Day · January 18</div>' +
+        '<div style="font-size:15px;color:#8a8270;margin-bottom:20px;line-height:1.6;">' +
+        'Built from Carl’s own paintings, drawings, room and photographs.<br>' +
+        'Music: “Besides The Motion” by leberch (Pixabay).' +
+        '</div>' +
+        '<a class="btn" href="credits.html">visit his room &mdash; the original</a>' +
+        '<a class="btn" id="again">again</a>' +
+        '</div>';
+      document.getElementById('again').addEventListener('click', () => location.reload());
+    }
+
+    img.addEventListener('load', () => { img.style.opacity = 1; }, { once: false });
+    show();
+  }
+
+  // ---- game config ----------------------------------------------------
+  const config = {
+    type: Phaser.AUTO,
+    parent: 'game',
+    width: DESIGN_WIDTH, height: DESIGN_HEIGHT,
+    backgroundColor: PAPER,
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    render: { antialias: true },
+    scene: [Boot, Title, ParkingLot, Room, Cars, Roof, End],
+  };
+  new Phaser.Game(config);
+  </script>
+</body>
 </html>
